@@ -47,7 +47,7 @@ app.use("/pedidos", PedidosRouter);
 // Sync database models
 const startServer = async () => {
     try {
-        await sequelize.sync({ alter: true });
+        await sequelize.sync({ force: true });
         console.log("Database models synchronized successfully.");
         app.listen(process.env.PORT || 9000, () =>
             console.log(`Server is running on port ${process.env.PORT || 9000}`)
