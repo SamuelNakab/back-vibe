@@ -17,9 +17,9 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50">
+    <nav className="glass-effect sticky top-0 z-50 shadow-lg backdrop-blur-md border-b border-gold-200/20 dark:border-gold-800/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-between items-center h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
             <motion.div
@@ -30,7 +30,7 @@ const Navbar = () => {
                 🍔
               </span>
             </motion.div>
-            <span className="text-2xl font-handwritten font-bold text-gray-900 dark:text-white">
+            <span className="text-3xl font-handwritten font-bold text-gradient">
               Burger & Co
             </span>
           </Link>

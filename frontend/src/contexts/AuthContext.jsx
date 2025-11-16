@@ -43,7 +43,16 @@ export const AuthProvider = ({ children }) => {
   const register = async (usuario) => {
     try {
       await authAPI.register(usuario);
-      return { success: true };
+      // Auto-login after successful registration
+      const loginResult = await login(usuario.email, usuario.password);
+      if (loginResult.success) {
+        return { success: true };
+      } else {
+        return {
+          success: false,
+          message: 'Cuenta creada, pero error al iniciar sesión automáticamente. Por favor inicia sesión manualmente.',
+        };
+      }
     } catch (error) {
       return {
         success: false,

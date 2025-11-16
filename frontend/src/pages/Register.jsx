@@ -49,7 +49,7 @@ const Register = () => {
     setLoading(false);
 
     if (result.success) {
-      navigate('/login');
+      navigate('/platos');
     } else {
       setError(result.message);
     }
