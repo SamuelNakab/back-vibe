@@ -4,10 +4,19 @@ import { verifyAdmin, verifyToken } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-// ------------- COMPLETAR LAS RUTAS DE PEDIDOS -------------
-// IMPORTANTE: La ruta /usuario debe ir antes que la ruta /:id
-// Si no, Express interpretará "usuario" como un id y no funcionará correctamente
+// IMPORTANT: The /usuario route must come before /:id
+// Otherwise, Express will interpret "usuario" as an id
 
-// Recordar utilizar los middleware verifyToken y/o verifyAdmin en las rutas que correspondan
+// Admin routes
+router.get("/", verifyToken, verifyAdmin, PedidosController.getPedidos);
+router.get("/:id", verifyToken, verifyAdmin, PedidosController.getPedidoById);
+router.put("/:id/aceptar", verifyToken, verifyAdmin, PedidosController.aceptarPedido);
+router.put("/:id/comenzar", verifyToken, verifyAdmin, PedidosController.comenzarPedido);
+router.put("/:id/entregar", verifyToken, verifyAdmin, PedidosController.entregarPedido);
+router.delete("/:id", verifyToken, verifyAdmin, PedidosController.deletePedido);
+
+// Authenticated user routes
+router.get("/usuario", verifyToken, PedidosController.getPedidosByUser);
+router.post("/", verifyToken, PedidosController.createPedido);
 
 export default router;

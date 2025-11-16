@@ -3,11 +3,7 @@ import { Plato } from "../models/platos.model.js";
 const getPlatos = async () => await Plato.findAll();
 
 const getPlatoById = async (id) =>
-    await Plato.findAll({
-        where: {
-            id: id,
-        },
-    });
+    await Plato.findByPk(id);
 
 const createPlato = async (plato) =>
     Plato.create({
