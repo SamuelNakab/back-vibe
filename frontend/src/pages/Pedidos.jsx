@@ -17,6 +17,17 @@ const Pedidos = () => {
     setLoading(true);
     setError('');
     try {
+      // Verify token exists
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setError('No estás autenticado. Por favor inicia sesión.');
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 2000);
+        setLoading(false);
+        return;
+      }
+
       const response = await pedidosAPI.getByUser();
       console.log('Pedidos response:', response);
       
@@ -25,6 +36,7 @@ const Pedidos = () => {
         const pedidosData = Array.isArray(response.data) 
           ? response.data 
           : (response.data.pedidos || []);
+        console.log('Pedidos data:', pedidosData);
         setPedidos(pedidosData);
       } else {
         setError('No se pudieron cargar los pedidos. Por favor recarga la página.');
@@ -32,12 +44,13 @@ const Pedidos = () => {
       }
     } catch (error) {
       console.error('Error fetching pedidos:', error);
+      console.error('Error response:', error.response);
       const errorMessage = error.response?.data?.message;
       
       // Check if it's an admin access error (403)
       if (error.response?.status === 403) {
         setError(
-          'Error de permisos. Por favor verifica que estés autenticado correctamente. Si el problema persiste, contacta al administrador.'
+          'Error de permisos. Verifica que estés autenticado correctamente. Si el problema persiste, contacta al administrador.'
         );
       } else if (error.response?.status === 401) {
         setError('Tu sesión ha expirado. Por favor inicia sesión nuevamente.');
@@ -45,6 +58,9 @@ const Pedidos = () => {
         setTimeout(() => {
           window.location.href = '/login';
         }, 2000);
+      } else if (error.response?.status === 404) {
+        setError('No se encontraron pedidos. Esto puede ser normal si aún no has realizado ningún pedido.');
+        setPedidos([]);
       } else {
         setError(
           errorMessage || 
@@ -192,21 +208,114 @@ const Pedidos = () => {
                       {pedido.platos && pedido.platos.length > 0 && (
                         <div className="mb-4">
                           <h4 className="font-semibold mb-3 text-lg">Platos:</h4>
-                          <ul className="space-y-2">
-                            {pedido.platos.map((plato, index) => (
-                              <li
-                                key={index}
-                                className="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-700 rounded-lg"
-                              >
-                                <span className="text-gray-700 dark:text-gray-300">
-                                  {plato.nombre} x{getCantidad(plato)}
-                                </span>
-                                <span className="font-semibold text-gray-900 dark:text-white">
-                                  ${(plato.precio || 0) * getCantidad(plato)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
+                          {(() => {
+                            // Group platos by tipo
+                            const platosPorTipo = {
+                              principal: pedido.platos.filter(p => p.tipo === 'principal'),
+                              combo: pedido.platos.filter(p => p.tipo === 'combo'),
+                              postre: pedido.platos.filter(p => p.tipo === 'postre'),
+                            };
+                            
+                            return (
+                              <div className="space-y-4">
+                                {platosPorTipo.principal.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-gold-600 dark:text-gold-400 mb-2 flex items-center gap-2">
+                                      <span>🍔</span> Principales
+                                    </h5>
+                                    <ul className="space-y-2">
+                                      {platosPorTipo.principal.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                                        >
+                                          <div className="flex justify-between items-start mb-1">
+                                            <div className="flex-1">
+                                              <span className="font-semibold text-gray-900 dark:text-white">
+                                                {plato.nombre} x{getCantidad(plato)}
+                                              </span>
+                                              {plato.descripcion && (
+                                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                                  {plato.descripcion}
+                                                </p>
+                                              )}
+                                            </div>
+                                            <span className="font-bold text-gray-900 dark:text-white ml-4">
+                                              ${(plato.precio || 0) * getCantidad(plato)}
+                                            </span>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                                
+                                {platosPorTipo.combo.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-electric-600 dark:text-electric-400 mb-2 flex items-center gap-2">
+                                      <span>🍟</span> Combos
+                                    </h5>
+                                    <ul className="space-y-2">
+                                      {platosPorTipo.combo.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                                        >
+                                          <div className="flex justify-between items-start mb-1">
+                                            <div className="flex-1">
+                                              <span className="font-semibold text-gray-900 dark:text-white">
+                                                {plato.nombre} x{getCantidad(plato)}
+                                              </span>
+                                              {plato.descripcion && (
+                                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                                  {plato.descripcion}
+                                                </p>
+                                              )}
+                                            </div>
+                                            <span className="font-bold text-gray-900 dark:text-white ml-4">
+                                              ${(plato.precio || 0) * getCantidad(plato)}
+                                            </span>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                                
+                                {platosPorTipo.postre.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-pink-600 dark:text-pink-400 mb-2 flex items-center gap-2">
+                                      <span>🍰</span> Postres
+                                    </h5>
+                                    <ul className="space-y-2">
+                                      {platosPorTipo.postre.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                                        >
+                                          <div className="flex justify-between items-start mb-1">
+                                            <div className="flex-1">
+                                              <span className="font-semibold text-gray-900 dark:text-white">
+                                                {plato.nombre} x{getCantidad(plato)}
+                                              </span>
+                                              {plato.descripcion && (
+                                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                                  {plato.descripcion}
+                                                </p>
+                                              )}
+                                            </div>
+                                            <span className="font-bold text-gray-900 dark:text-white ml-4">
+                                              ${(plato.precio || 0) * getCantidad(plato)}
+                                            </span>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
 
@@ -259,21 +368,84 @@ const Pedidos = () => {
                       {pedido.platos && pedido.platos.length > 0 && (
                         <div className="mb-4">
                           <h4 className="font-semibold mb-2 text-sm">Platos:</h4>
-                          <ul className="space-y-1">
-                            {pedido.platos.map((plato, index) => (
-                              <li
-                                key={index}
-                                className="flex justify-between text-gray-500 dark:text-gray-400 text-sm"
-                              >
-                                <span>
-                                  {plato.nombre} x{getCantidad(plato)}
-                                </span>
-                                <span>
-                                  ${(plato.precio || 0) * getCantidad(plato)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
+                          {(() => {
+                            // Group platos by tipo
+                            const platosPorTipo = {
+                              principal: pedido.platos.filter(p => p.tipo === 'principal'),
+                              combo: pedido.platos.filter(p => p.tipo === 'combo'),
+                              postre: pedido.platos.filter(p => p.tipo === 'postre'),
+                            };
+                            
+                            return (
+                              <div className="space-y-3">
+                                {platosPorTipo.principal.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-gold-600 dark:text-gold-400 mb-1 text-sm flex items-center gap-1">
+                                      <span>🍔</span> Principales
+                                    </h5>
+                                    <ul className="space-y-1">
+                                      {platosPorTipo.principal.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="text-gray-500 dark:text-gray-400 text-sm"
+                                        >
+                                          <span className="font-medium">{plato.nombre} x{getCantidad(plato)}</span>
+                                          {plato.descripcion && (
+                                            <span className="text-xs ml-2">- {plato.descripcion}</span>
+                                          )}
+                                          <span className="ml-2">${(plato.precio || 0) * getCantidad(plato)}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                                
+                                {platosPorTipo.combo.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-electric-600 dark:text-electric-400 mb-1 text-sm flex items-center gap-1">
+                                      <span>🍟</span> Combos
+                                    </h5>
+                                    <ul className="space-y-1">
+                                      {platosPorTipo.combo.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="text-gray-500 dark:text-gray-400 text-sm"
+                                        >
+                                          <span className="font-medium">{plato.nombre} x{getCantidad(plato)}</span>
+                                          {plato.descripcion && (
+                                            <span className="text-xs ml-2">- {plato.descripcion}</span>
+                                          )}
+                                          <span className="ml-2">${(plato.precio || 0) * getCantidad(plato)}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                                
+                                {platosPorTipo.postre.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-pink-600 dark:text-pink-400 mb-1 text-sm flex items-center gap-1">
+                                      <span>🍰</span> Postres
+                                    </h5>
+                                    <ul className="space-y-1">
+                                      {platosPorTipo.postre.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="text-gray-500 dark:text-gray-400 text-sm"
+                                        >
+                                          <span className="font-medium">{plato.nombre} x{getCantidad(plato)}</span>
+                                          {plato.descripcion && (
+                                            <span className="text-xs ml-2">- {plato.descripcion}</span>
+                                          )}
+                                          <span className="ml-2">${(plato.precio || 0) * getCantidad(plato)}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
 
