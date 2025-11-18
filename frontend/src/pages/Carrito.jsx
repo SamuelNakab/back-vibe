@@ -34,16 +34,19 @@ const Carrito = () => {
       }));
 
       await pedidosAPI.create(platos);
-      clearCart();
       setMessage('Pedido creado correctamente');
+      
+      // Clear cart after successful creation
+      clearCart();
+      
+      // Navigate immediately to pedidos page
       setTimeout(() => {
         navigate('/pedidos');
-      }, 2000);
+      }, 1000);
     } catch (error) {
       setMessage(
-        error.response?.data?.message || 'Error al crear el pedido'
+        error.response?.data?.message || 'Error al crear el pedido. Por favor intenta nuevamente.'
       );
-    } finally {
       setLoading(false);
     }
   };

@@ -40,9 +40,14 @@ const getPedidosByUser = async (idUsuario) => {
         include: [
             {
                 model: Plato,
-                through: { attributes: ["cantidad"] },
+                as: "platos",
+                through: { 
+                    attributes: ["cantidad"],
+                    model: PlatosXPedidos,
+                },
             },
         ],
+        order: [['fecha', 'DESC']],
     });
 };
 
