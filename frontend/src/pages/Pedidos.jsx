@@ -32,10 +32,25 @@ const Pedidos = () => {
       }
     } catch (error) {
       console.error('Error fetching pedidos:', error);
-      setError(
-        error.response?.data?.message || 
-        'Error al cargar los pedidos. Verifica tu conexión e intenta nuevamente.'
-      );
+      const errorMessage = error.response?.data?.message;
+      
+      // Check if it's an admin access error (403)
+      if (error.response?.status === 403) {
+        setError(
+          'Error de permisos. Por favor verifica que estés autenticado correctamente. Si el problema persiste, contacta al administrador.'
+        );
+      } else if (error.response?.status === 401) {
+        setError('Tu sesión ha expirado. Por favor inicia sesión nuevamente.');
+        // Redirect to login after 2 seconds
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 2000);
+      } else {
+        setError(
+          errorMessage || 
+          'Error al cargar los pedidos. Verifica tu conexión e intenta nuevamente.'
+        );
+      }
       setPedidos([]);
     } finally {
       setLoading(false);

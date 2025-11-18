@@ -13,6 +13,8 @@ const Carrito = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
+  const [showSuccess, setShowSuccess] = useState(false);
+
   const handleCreatePedido = async () => {
     if (!isAuthenticated) {
       navigate('/login');
@@ -34,15 +36,18 @@ const Carrito = () => {
       }));
 
       await pedidosAPI.create(platos);
-      setMessage('Pedido creado correctamente');
       
       // Clear cart after successful creation
       clearCart();
       
-      // Navigate immediately to pedidos page
+      // Show success message
+      setShowSuccess(true);
+      setLoading(false);
+      
+      // Navigate to pedidos page after showing success message
       setTimeout(() => {
         navigate('/pedidos');
-      }, 1000);
+      }, 2000);
     } catch (error) {
       setMessage(
         error.response?.data?.message || 'Error al crear el pedido. Por favor intenta nuevamente.'
@@ -51,7 +56,40 @@ const Carrito = () => {
     }
   };
 
-  if (cart.length === 0) {
+  // Show success message screen
+  if (showSuccess) {
+    return (
+      <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <motion.div
+          className="max-w-2xl mx-auto text-center card-premium"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+        >
+          <motion.div
+            className="text-8xl mb-6"
+            animate={{ 
+              rotate: [0, 10, -10, 10, 0],
+              scale: [1, 1.1, 1]
+            }}
+            transition={{ duration: 0.5 }}
+          >
+            ✅
+          </motion.div>
+          <h1 className="text-4xl font-handwritten font-bold mb-4 text-gradient">
+            Pedido correctamente realizado
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg">
+            Redirigiendo a tus pedidos...
+          </p>
+          <div className="flex justify-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gold-500"></div>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (cart.length === 0 && !showSuccess) {
     return (
       <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">

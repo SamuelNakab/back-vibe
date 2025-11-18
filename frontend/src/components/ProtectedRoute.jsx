@@ -17,7 +17,21 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
   }
 
   if (adminOnly && !isAdmin) {
-    return <Navigate to="/" replace />;
+    // Show error message instead of just redirecting
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center card p-8">
+          <div className="text-6xl mb-4">🚫</div>
+          <h1 className="text-2xl font-bold mb-4 text-red-600 dark:text-red-400">
+            Acceso Denegado
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mb-4">
+            Esta sección es solo para administradores.
+          </p>
+          <Navigate to="/" replace />
+        </div>
+      </div>
+    );
   }
 
   return children;
