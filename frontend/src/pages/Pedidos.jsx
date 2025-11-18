@@ -77,6 +77,7 @@ const Pedidos = () => {
     const colors = {
       pendiente: 'bg-gradient-to-r from-yellow-400 to-yellow-500 text-white shadow-lg',
       aceptado: 'bg-gradient-to-r from-blue-400 to-blue-500 text-white shadow-lg',
+      rechazado: 'bg-gradient-to-r from-red-400 to-red-500 text-white shadow-lg',
       'en camino': 'bg-gradient-to-r from-purple-400 to-purple-500 text-white shadow-lg',
       entregado: 'bg-gradient-to-r from-green-400 to-green-500 text-white shadow-lg',
     };
@@ -84,7 +85,7 @@ const Pedidos = () => {
   };
 
   const isPedidoResuelto = (estado) => {
-    return estado === 'entregado';
+    return estado === 'entregado' || estado === 'rechazado';
   };
 
   const pedidosPendientes = pedidos.filter(p => !isPedidoResuelto(p.estado));
@@ -214,7 +215,43 @@ const Pedidos = () => {
                               principal: pedido.platos.filter(p => p.tipo === 'principal'),
                               combo: pedido.platos.filter(p => p.tipo === 'combo'),
                               postre: pedido.platos.filter(p => p.tipo === 'postre'),
+                              otros: pedido.platos.filter(p => !p.tipo || (p.tipo !== 'principal' && p.tipo !== 'combo' && p.tipo !== 'postre')),
                             };
+                            
+                            const hasAnyPlatos = platosPorTipo.principal.length > 0 || 
+                                                 platosPorTipo.combo.length > 0 || 
+                                                 platosPorTipo.postre.length > 0 ||
+                                                 platosPorTipo.otros.length > 0;
+                            
+                            if (!hasAnyPlatos) {
+                              // Fallback: show all platos if filtering didn't work
+                              return (
+                                <ul className="space-y-2">
+                                  {pedido.platos.map((plato, index) => (
+                                    <li
+                                      key={index}
+                                      className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                                    >
+                                      <div className="flex justify-between items-start mb-1">
+                                        <div className="flex-1">
+                                          <span className="font-semibold text-gray-900 dark:text-white">
+                                            {plato.nombre || 'Plato sin nombre'} x{getCantidad(plato)}
+                                          </span>
+                                          {plato.descripcion && (
+                                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                              {plato.descripcion}
+                                            </p>
+                                          )}
+                                        </div>
+                                        <span className="font-bold text-gray-900 dark:text-white ml-4">
+                                          ${(plato.precio || 0) * getCantidad(plato)}
+                                        </span>
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              );
+                            }
                             
                             return (
                               <div className="space-y-4">
@@ -313,6 +350,38 @@ const Pedidos = () => {
                                     </ul>
                                   </div>
                                 )}
+                                
+                                {platosPorTipo.otros.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
+                                      <span>🍽️</span> Otros
+                                    </h5>
+                                    <ul className="space-y-2">
+                                      {platosPorTipo.otros.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                                        >
+                                          <div className="flex justify-between items-start mb-1">
+                                            <div className="flex-1">
+                                              <span className="font-semibold text-gray-900 dark:text-white">
+                                                {plato.nombre || 'Plato sin nombre'} x{getCantidad(plato)}
+                                              </span>
+                                              {plato.descripcion && (
+                                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                                  {plato.descripcion}
+                                                </p>
+                                              )}
+                                            </div>
+                                            <span className="font-bold text-gray-900 dark:text-white ml-4">
+                                              ${(plato.precio || 0) * getCantidad(plato)}
+                                            </span>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
                               </div>
                             );
                           })()}
@@ -374,7 +443,33 @@ const Pedidos = () => {
                               principal: pedido.platos.filter(p => p.tipo === 'principal'),
                               combo: pedido.platos.filter(p => p.tipo === 'combo'),
                               postre: pedido.platos.filter(p => p.tipo === 'postre'),
+                              otros: pedido.platos.filter(p => !p.tipo || (p.tipo !== 'principal' && p.tipo !== 'combo' && p.tipo !== 'postre')),
                             };
+                            
+                            const hasAnyPlatos = platosPorTipo.principal.length > 0 || 
+                                                 platosPorTipo.combo.length > 0 || 
+                                                 platosPorTipo.postre.length > 0 ||
+                                                 platosPorTipo.otros.length > 0;
+                            
+                            if (!hasAnyPlatos) {
+                              // Fallback: show all platos if filtering didn't work
+                              return (
+                                <ul className="space-y-1">
+                                  {pedido.platos.map((plato, index) => (
+                                    <li
+                                      key={index}
+                                      className="text-gray-500 dark:text-gray-400 text-sm"
+                                    >
+                                      <span className="font-medium">{plato.nombre || 'Plato sin nombre'} x{getCantidad(plato)}</span>
+                                      {plato.descripcion && (
+                                        <span className="text-xs ml-2">- {plato.descripcion}</span>
+                                      )}
+                                      <span className="ml-2">${(plato.precio || 0) * getCantidad(plato)}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              );
+                            }
                             
                             return (
                               <div className="space-y-3">
@@ -434,6 +529,28 @@ const Pedidos = () => {
                                           className="text-gray-500 dark:text-gray-400 text-sm"
                                         >
                                           <span className="font-medium">{plato.nombre} x{getCantidad(plato)}</span>
+                                          {plato.descripcion && (
+                                            <span className="text-xs ml-2">- {plato.descripcion}</span>
+                                          )}
+                                          <span className="ml-2">${(plato.precio || 0) * getCantidad(plato)}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                                
+                                {platosPorTipo.otros.length > 0 && (
+                                  <div>
+                                    <h5 className="font-semibold text-gray-600 dark:text-gray-400 mb-1 text-sm flex items-center gap-1">
+                                      <span>🍽️</span> Otros
+                                    </h5>
+                                    <ul className="space-y-1">
+                                      {platosPorTipo.otros.map((plato, index) => (
+                                        <li
+                                          key={index}
+                                          className="text-gray-500 dark:text-gray-400 text-sm"
+                                        >
+                                          <span className="font-medium">{plato.nombre || 'Plato sin nombre'} x{getCantidad(plato)}</span>
                                           {plato.descripcion && (
                                             <span className="text-xs ml-2">- {plato.descripcion}</span>
                                           )}

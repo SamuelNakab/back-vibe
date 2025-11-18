@@ -116,6 +116,31 @@ const aceptarPedido = async (req, res) => {
     }
 };
 
+const rechazarPedido = async (req, res) => {
+    try {
+        const { id } = req.params;
+        // 1. Use the pedidos service to get order by id
+        const pedido = await PedidosService.getPedidoById(id);
+        // 2. If order doesn't exist, return error message
+        if (!pedido) {
+            return res.status(404).json({ message: "Pedido no encontrado" });
+        }
+        // 3. If order exists, verify that order is in "pendiente" state
+        if (pedido.estado !== "pendiente") {
+            return res
+                .status(400)
+                .json({ message: "El pedido no está en estado pendiente" });
+        }
+        // 4. If order is in "pendiente" state, update order state to "rechazado"
+        await PedidosService.updatePedido(id, "rechazado");
+        // 5. Return success message
+        return res.status(200).json({ message: "Pedido rechazado correctamente" });
+    } catch (error) {
+        // 6. Return error message if something failed
+        return res.status(500).json({ message: error.message });
+    }
+};
+
 const comenzarPedido = async (req, res) => {
     try {
         const { id } = req.params;
@@ -191,6 +216,7 @@ export default {
     getPedidoById,
     createPedido,
     aceptarPedido,
+    rechazarPedido,
     comenzarPedido,
     entregarPedido,
     deletePedido,

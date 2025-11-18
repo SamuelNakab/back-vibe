@@ -58,12 +58,20 @@ const Navbar = () => {
                   Perfil
                 </Link>
                 {isAdmin && (
-                  <Link
-                    to="/admin/platos"
-                    className="text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
-                  >
-                    Admin
-                  </Link>
+                  <>
+                    <Link
+                      to="/admin/pedidos"
+                      className="text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
+                    >
+                      Pedidos
+                    </Link>
+                    <Link
+                      to="/admin/platos"
+                      className="text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
+                    >
+                      Admin
+                    </Link>
+                  </>
                 )}
               </>
             )}

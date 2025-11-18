@@ -15,6 +15,7 @@ router.post("/", verifyToken, PedidosController.createPedido);
 router.get("/", verifyToken, verifyAdmin, PedidosController.getPedidos);
 router.get("/:id", verifyToken, verifyAdmin, PedidosController.getPedidoById);
 router.put("/:id/aceptar", verifyToken, verifyAdmin, PedidosController.aceptarPedido);
+router.put("/:id/rechazar", verifyToken, verifyAdmin, PedidosController.rechazarPedido);
 router.put("/:id/comenzar", verifyToken, verifyAdmin, PedidosController.comenzarPedido);
 router.put("/:id/entregar", verifyToken, verifyAdmin, PedidosController.entregarPedido);
 router.delete("/:id", verifyToken, verifyAdmin, PedidosController.deletePedido);

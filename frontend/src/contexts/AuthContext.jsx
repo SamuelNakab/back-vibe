@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI } from '../services/api';
+import { encryptToken, decryptToken } from '../utils/tokenEncryption';
 
 const AuthContext = createContext(null);
 
@@ -17,9 +18,20 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
-    const token = localStorage.getItem('token');
-    if (storedUser && token) {
-      setUser(JSON.parse(storedUser));
+    const encryptedToken = localStorage.getItem('token');
+    if (storedUser && encryptedToken) {
+      // Verify token can be decrypted
+      const token = decryptToken(encryptedToken);
+      if (token) {
+        // Parse user data but don't trust the admin field from localStorage
+        // It will be verified on the server side
+        const userData = JSON.parse(storedUser);
+        setUser(userData);
+      } else {
+        // Token is corrupted, clear everything
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     }
     setLoading(false);
   }, []);
@@ -28,10 +40,19 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authAPI.login(email, password);
       const { token, usuario } = response.data;
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(usuario));
-      setUser(usuario);
-      return { success: true };
+      // Encrypt token before storing
+      const encryptedToken = encryptToken(token);
+      if (encryptedToken) {
+        localStorage.setItem('token', encryptedToken);
+        localStorage.setItem('user', JSON.stringify(usuario));
+        setUser(usuario);
+        return { success: true };
+      } else {
+        return {
+          success: false,
+          message: 'Error al guardar el token de sesión',
+        };
+      }
     } catch (error) {
       return {
         success: false,

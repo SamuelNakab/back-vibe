@@ -34,6 +34,13 @@ const AdminPedidoDetail = () => {
           await pedidosAPI.aceptar(id);
           setMessage('Pedido aceptado correctamente');
           break;
+        case 'rechazar':
+          if (!confirm('¿Estás seguro de rechazar este pedido?')) {
+            return;
+          }
+          await pedidosAPI.rechazar(id);
+          setMessage('Pedido rechazado correctamente');
+          break;
         case 'comenzar':
           await pedidosAPI.comenzar(id);
           setMessage('Pedido comenzado correctamente');
@@ -70,6 +77,7 @@ const AdminPedidoDetail = () => {
     const colors = {
       pendiente: 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200',
       aceptado: 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200',
+      rechazado: 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200',
       'en camino': 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200',
       entregado: 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200',
     };
@@ -182,12 +190,20 @@ const AdminPedidoDetail = () => {
           {/* Estado Actions */}
           <div className="space-y-3">
             {pedido.estado === 'pendiente' && (
-              <button
-                onClick={() => handleEstadoChange('aceptar')}
-                className="btn-secondary w-full"
-              >
-                Aceptar Pedido
-              </button>
+              <>
+                <button
+                  onClick={() => handleEstadoChange('aceptar')}
+                  className="btn-secondary w-full"
+                >
+                  Aceptar Pedido
+                </button>
+                <button
+                  onClick={() => handleEstadoChange('rechazar')}
+                  className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-6 rounded-lg transition-all duration-200 w-full"
+                >
+                  Rechazar Pedido
+                </button>
+              </>
             )}
 
             {pedido.estado === 'aceptado' && (
@@ -212,6 +228,14 @@ const AdminPedidoDetail = () => {
               <div className="p-4 bg-green-100 dark:bg-green-900 rounded-lg text-center">
                 <p className="text-green-700 dark:text-green-300 font-semibold">
                   ✓ Pedido entregado
+                </p>
+              </div>
+            )}
+
+            {pedido.estado === 'rechazado' && (
+              <div className="p-4 bg-red-100 dark:bg-red-900 rounded-lg text-center">
+                <p className="text-red-700 dark:text-red-300 font-semibold">
+                  ✗ Pedido rechazado
                 </p>
               </div>
             )}
