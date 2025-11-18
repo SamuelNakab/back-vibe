@@ -160,6 +160,7 @@ const AdminPlatos = () => {
                   <option value="principal">Principal</option>
                   <option value="combo">Combo</option>
                   <option value="postre">Postre</option>
+                  <option value="burger">Burger</option>
                 </select>
               </div>
 
@@ -232,9 +233,10 @@ const AdminPlatos = () => {
             >
               <div className="text-center mb-4">
                 <div className="text-6xl mb-2">
-                  {plato.tipo === 'principal' && '🍔'}
+                  {plato.tipo === 'principal' && ''}
                   {plato.tipo === 'combo' && '🍟'}
                   {plato.tipo === 'postre' && '🍰'}
+                  {plato.tipo === 'burger' && '🍔'}
                 </div>
                 <h3 className="text-xl font-semibold mb-2">{plato.nombre}</h3>
                 <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
