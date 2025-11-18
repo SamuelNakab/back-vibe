@@ -26,7 +26,7 @@ Pedido.init(
             type: DataTypes.STRING,
             defaultValue: "pendiente",
             validate: {
-                isIn: [["pendiente", "aceptado", "en camino", "entregado"]],
+                isIn: [["pendiente", "aceptado", "rechazado", "en camino", "entregado"]],
             },
         },
     },

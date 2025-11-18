@@ -13,9 +13,10 @@ const getPlatosByPedido = async (idPedido) => {
 const getPedidos = async () => {
     return await Pedido.findAll({
         include: [
-            { model: Usuario, attributes: ["id", "nombre", "apellido", "email"] },
+            { model: Usuario, as: "usuario", attributes: ["id", "nombre", "apellido", "email"] },
             {
                 model: Plato,
+                as: "platos",
                 through: { attributes: ["cantidad"] },
             },
         ],
@@ -25,9 +26,10 @@ const getPedidos = async () => {
 const getPedidoById = async (id) => {
     return await Pedido.findByPk(id, {
         include: [
-            { model: Usuario, attributes: ["id", "nombre", "apellido", "email"] },
+            { model: Usuario, as: "usuario", attributes: ["id", "nombre", "apellido", "email"] },
             {
                 model: Plato,
+                as: "platos",
                 through: { attributes: ["cantidad"] },
             },
         ],
